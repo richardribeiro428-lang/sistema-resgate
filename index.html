@@ -352,6 +352,18 @@
                                     <ul id="lista-sku-chk" class="items"></ul>
                                 </div>
                             </div>
+
+                            <!-- Dropdown Multi-Select LOTE (NOVO) -->
+                            <div class="filtro-item">
+                                <label>Lote:</label>
+                                <div id="dropdown-lote" class="dropdown-check-list">
+                                    <div class="anchor" onclick="toggleDropdown('lista-lote-chk')">
+                                        <span id="lbl-lote-selecionados">Todos</span>
+                                        <span>▼</span>
+                                    </div>
+                                    <ul id="lista-lote-chk" class="items"></ul>
+                                </div>
+                            </div>
                             
                             <!-- Dropdown Multi-Select VALIDAÇÃO -->
                             <div class="filtro-item">
@@ -910,7 +922,7 @@
                 
                 const locacaoAntiga = String(linha[2] || '-').trim();
                 const numCaixa = String(linha[8] || '-').trim();
-                const numPalete = String(linha[10] || '-').trim(); // NOVO: Coluna K (N° PALETE)
+                const numPalete = String(linha[10] || '-').trim();
 
                 let locFixa = "";
                 const valUpper = validacao.toUpperCase();
@@ -950,7 +962,7 @@
                             itemExistente.subItens.push({
                                 locacaoAntiga: locacaoAntiga,
                                 numCaixa: numCaixa,
-                                numPalete: numPalete, // NOVO
+                                numPalete: numPalete,
                                 qtd: qtdResgate,
                                 qtdOriginal: qtdResgate, 
                                 valorTotal: valorTotal,
@@ -974,7 +986,7 @@
                                 subItens: [{
                                     locacaoAntiga: locacaoAntiga,
                                     numCaixa: numCaixa,
-                                    numPalete: numPalete, // NOVO
+                                    numPalete: numPalete,
                                     qtd: qtdResgate,
                                     qtdOriginal: qtdResgate, 
                                     valorTotal: valorTotal,
@@ -1079,6 +1091,7 @@
             };
             
             updateLabel('chk-sku', 'lbl-sku-selecionados');
+            updateLabel('chk-lote', 'lbl-lote-selecionados'); // NOVO
             updateLabel('chk-validacao', 'lbl-validacao-selecionados');
             updateLabel('chk-destino', 'lbl-destinos-selecionados');
         }
@@ -1094,6 +1107,7 @@
             if (!posicaoNome || !window.dadosResgates[posicaoNome]) return;
 
             const skusSel = getSelecionados('.chk-sku');
+            const lotesSel = getSelecionados('.chk-lote'); // NOVO
             const valsSel = getSelecionados('.chk-validacao');
             const destsSel = getSelecionados('.chk-destino');
             const filtroDevolucao = document.getElementById('filtro-devolucao').value;
@@ -1111,6 +1125,7 @@
             });
 
             const skusUnicos = [...new Set(itensAba.map(i => i.item))].sort((a, b) => a.localeCompare(b));
+            const lotesUnicos = [...new Set(itensAba.map(i => i.lote))].sort((a, b) => a.localeCompare(b)); // NOVO
             const valsUnicas = [...new Set(itensAba.map(i => i.validacao))].sort((a, b) => a.localeCompare(b));
             const destsUnicos = [...new Set(itensAba.map(i => i.destino))].sort((a, b) => a.localeCompare(b));
             
@@ -1126,6 +1141,7 @@
             };
             
             document.getElementById('lista-sku-chk').innerHTML = buildHtml(skusUnicos, skusSel, 'busca-sku', 'sku-item', 'chk-sku', 'Pesquisar SKU...');
+            document.getElementById('lista-lote-chk').innerHTML = buildHtml(lotesUnicos, lotesSel, 'busca-lote', 'lote-item', 'chk-lote', 'Pesquisar Lote...'); // NOVO
             document.getElementById('lista-validacao-chk').innerHTML = buildHtml(valsUnicas, valsSel, 'busca-validacao', 'validacao-item', 'chk-validacao', 'Pesquisar Validação...');
             document.getElementById('lista-destinos-chk').innerHTML = buildHtml(destsUnicos, destsSel, 'busca-destino', 'dest-item', 'chk-destino', 'Pesquisar Destino...');
             
@@ -1138,6 +1154,7 @@
             if (!posicaoNome || !window.dadosResgates[posicaoNome]) return;
 
             const skusSel = getSelecionados('.chk-sku');
+            const lotesSel = getSelecionados('.chk-lote'); // NOVO
             const valsSel = getSelecionados('.chk-validacao');
             const destsSel = getSelecionados('.chk-destino');
             const filtroDevolucao = document.getElementById('filtro-devolucao').value;
@@ -1155,23 +1172,37 @@
             });
 
             const validSkus = new Set(itensAba.filter(i => 
+                (lotesSel.length === 0 || lotesSel.includes(i.lote)) &&
                 (valsSel.length === 0 || valsSel.includes(i.validacao)) && 
                 (destsSel.length === 0 || destsSel.includes(i.destino))
             ).map(i => i.item));
 
+            const validLotes = new Set(itensAba.filter(i => 
+                (skusSel.length === 0 || skusSel.includes(i.item)) &&
+                (valsSel.length === 0 || valsSel.includes(i.validacao)) && 
+                (destsSel.length === 0 || destsSel.includes(i.destino))
+            ).map(i => i.lote));
+
             const validVals = new Set(itensAba.filter(i => 
                 (skusSel.length === 0 || skusSel.includes(i.item)) && 
+                (lotesSel.length === 0 || lotesSel.includes(i.lote)) &&
                 (destsSel.length === 0 || destsSel.includes(i.destino))
             ).map(i => i.validacao));
 
             const validDests = new Set(itensAba.filter(i => 
                 (skusSel.length === 0 || skusSel.includes(i.item)) && 
+                (lotesSel.length === 0 || lotesSel.includes(i.lote)) &&
                 (valsSel.length === 0 || valsSel.includes(i.validacao))
             ).map(i => i.destino));
 
             document.querySelectorAll('.sku-item').forEach(li => {
                 const val = li.querySelector('input').value;
                 li.setAttribute('data-cross-valid', validSkus.has(val) ? "true" : "false");
+            });
+
+            document.querySelectorAll('.lote-item').forEach(li => {
+                const val = li.querySelector('input').value;
+                li.setAttribute('data-cross-valid', validLotes.has(val) ? "true" : "false");
             });
 
             document.querySelectorAll('.validacao-item').forEach(li => {
@@ -1185,6 +1216,7 @@
             });
 
             filtrarDropdown('busca-sku', 'sku-item');
+            filtrarDropdown('busca-lote', 'lote-item'); // NOVO
             filtrarDropdown('busca-validacao', 'validacao-item');
             filtrarDropdown('busca-destino', 'dest-item');
         }
@@ -1210,13 +1242,13 @@
         }
 
         function limparFiltros(renderizar = true) {
-            const inputsBusca = ['busca-sku', 'busca-validacao', 'busca-destino'];
+            const inputsBusca = ['busca-sku', 'busca-lote', 'busca-validacao', 'busca-destino'];
             inputsBusca.forEach(id => {
                 const el = document.getElementById(id);
                 if(el) el.value = '';
             });
 
-            const checkboxes = document.querySelectorAll('.chk-sku, .chk-validacao, .chk-destino');
+            const checkboxes = document.querySelectorAll('.chk-sku, .chk-lote, .chk-validacao, .chk-destino');
             checkboxes.forEach(chk => chk.checked = false);
             
             const selectDev = document.getElementById('filtro-devolucao');
@@ -1285,7 +1317,6 @@
             renderizarListaItens();
         }
 
-        // NOVO: Edição de Lote
         function editarLote(posicaoNome, index) {
             if (window.modoHistorico) return;
             const itemObj = window.dadosResgates[posicaoNome][index];
@@ -1301,6 +1332,7 @@
                     });
                 }
                 salvarEstado();
+                atualizarDropdowns();
                 renderizarListaItens();
             }
         }
@@ -1397,6 +1429,7 @@
         function obterItensFiltrados() {
             const posicaoNome = window.posicaoAtual;
             const skusSel = getSelecionados('.chk-sku');
+            const lotesSel = getSelecionados('.chk-lote'); // NOVO
             const valsSel = getSelecionados('.chk-validacao');
             const destsSel = getSelecionados('.chk-destino');
             const filtroDevolucao = document.getElementById('filtro-devolucao').value;
@@ -1408,6 +1441,7 @@
                 if (window.abaDetalhes === 'pendentes' && itemObj.checado) return false;
                 if (window.abaDetalhes === 'resgatados' && !itemObj.checado) return false;
                 if (skusSel.length > 0 && !skusSel.includes(itemObj.item)) return false;
+                if (lotesSel.length > 0 && !lotesSel.includes(itemObj.lote)) return false; // NOVO
                 if (valsSel.length > 0 && !valsSel.includes(itemObj.validacao)) return false;
                 if (destsSel.length > 0 && !destsSel.includes(itemObj.destino)) return false;
                 if (filtroDevolucao === 'Sim' && !itemObj.devolvido) return false;
@@ -2052,7 +2086,7 @@
                             "QUANTIDADE RESGATADA": sub.qtd,
                             "LOTE": sub.loteOriginal, 
                             "N° CX": tratarDadoNumerico(sub.numCaixa),
-                            "N° PALETE": tratarDadoNumerico(sub.numPalete || "-"), // NOVO
+                            "N° PALETE": tratarDadoNumerico(sub.numPalete || "-"),
                             "DESTINO": item.destino,
                             "QUAL RESGATE": pos.nome,
                             "LOC. FIXA": item.locFixa ? item.locFixa : "-",
@@ -2139,7 +2173,7 @@
                         "QUANTIDADE RESGATADA": sub.qtd,
                         "LOTE": sub.loteOriginal,
                         "N° CX": tratarDadoNumerico(sub.numCaixa),
-                        "N° PALETE": tratarDadoNumerico(sub.numPalete || "-"), // NOVO
+                        "N° PALETE": tratarDadoNumerico(sub.numPalete || "-"),
                         "DESTINO": item.destino,
                         "QUAL RESGATE": posicao,
                         "LOC. FIXA": item.locFixa ? item.locFixa : "-",
