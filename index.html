@@ -130,8 +130,11 @@
         .btn-voltar:hover { color: #2d3748; }
         
         .lista-header { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;}
-        .header-title-row { display: flex; justify-content: space-between; align-items: center; }
-        .header-title-row h3 { margin: 0; color: #001529; font-size: 1.5rem;}
+        
+        /* LINHA DE TÍTULO E ESTATÍSTICAS */
+        .header-title-row { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
+        .header-title-row h3 { margin: 0; color: #001529; font-size: 1.6rem;}
+        #detalhes-stats { color: #2c5282; font-size: 0.9rem; font-weight: 700; background: #ebf8ff; padding: 6px 12px; border-radius: 6px; border: 1px solid #bee3f8; display: inline-block; }
         
         /* Abas Internas */
         .detalhes-tabs { display: flex; gap: 15px; border-bottom: 2px solid #e2e8f0; margin-bottom: 15px; }
@@ -181,7 +184,7 @@
         .btn-exportar-setor { background:#0ea5e9; color:#fff; border:none; padding:8px 13px; border-radius:7px; cursor:pointer; font-family:inherit; font-weight:700; font-size:0.82rem; transition: background 0.2s; }
         .btn-exportar-setor:hover { background:#0284c7; }
         
-        /* NOVO BOTÃO DE AJUSTE AUTOMÁTICO */
+        /* BOTÃO DE AJUSTE AUTOMÁTICO */
         .btn-ajuste-qtd { background:#059669; color:#fff; border:none; padding:8px 13px; border-radius:7px; cursor:pointer; font-family:inherit; font-weight:700; font-size:0.82rem; transition: background 0.2s; display: none; }
         .btn-ajuste-qtd:hover { background:#047857; }
 
@@ -315,7 +318,7 @@
                 </div>
 
                 <button type="button" onclick="limparDadosSalvos()" style="margin-top:20px; background:#fff; color:#e60000; border:1px solid #e60000; padding:10px 16px; border-radius:8px; cursor:pointer; font-family:inherit; font-weight:600;">
-                    🗑 Limpar dados salvos na nuvem
+                    🗑️ Limpar dados salvos na nuvem
                 </button>
             </div>
 
@@ -538,7 +541,7 @@
                 if (error) throw error;
 
                 if (!data || !data.dados) {
-                    atualizarStatusNuvem('☁ Banco conectado — nenhum dado salvo');
+                    atualizarStatusNuvem('☁️ Banco conectado — nenhum dado salvo');
                     return false;
                 }
 
@@ -550,7 +553,7 @@
 
                 window.dadosResgates = estado.dadosResgates;
 
-                // Failsafe
+                // Failsafe para compatibilidade com dados antigos
                 Object.keys(window.dadosResgates).forEach(pos => {
                     window.dadosResgates[pos].forEach(item => {
                         if(item.subItens) {
@@ -558,6 +561,9 @@
                                 if (sub.qtdOriginal === undefined) {
                                     sub.qtdOriginal = sub.qtd;
                                     sub.valorOriginal = sub.valorTotal;
+                                }
+                                if (sub.numPalete === undefined) {
+                                    sub.numPalete = '-';
                                 }
                             });
                         }
@@ -578,7 +584,7 @@
                 return true;
             } catch (erro) {
                 console.error('Erro ao carregar dados do Supabase:', erro);
-                atualizarStatusNuvem('⚠ Erro ao conectar ao banco (Verifique RLS/Tabelas)');
+                atualizarStatusNuvem('⚠️ Erro ao conectar ao banco (Verifique RLS/Tabelas)');
                 return false;
             }
         }
@@ -615,7 +621,7 @@
                 document.getElementById('upload-text').innerText = "Adicionar planilha de ganhos";
                 document.getElementById('subtitle-text').innerText = "Faça o upload da planilha para carregar os locais de resgate.";
 
-                atualizarStatusNuvem('☁ Banco vazio');
+                atualizarStatusNuvem('☁️ Banco vazio');
                 alert('Dados da nuvem apagados com sucesso.');
             } catch (erro) {
                 console.error(erro);
@@ -662,7 +668,6 @@
                         const destA = String(a.destino || '').toUpperCase();
                         const destB = String(b.destino || '').toUpperCase();
                         
-                        // Ordenação natural (numérica e alfabética combinada)
                         const cmp = destA.localeCompare(destB, undefined, { numeric: true, sensitivity: 'base' });
                         if (cmp !== 0) return cmp;
                         
@@ -761,7 +766,7 @@
                 });
 
                 if (atualizados > 0) {
-                    ordenarDadosExibicao(); // Reordena a lista após atualizar os destinos
+                    ordenarDadosExibicao();
                     salvarEstado();
                     alert(`${atualizados} item(ns) pendente(s) tiveram sua locação/destino atualizados!`);
                     renderizarPastas();
@@ -905,6 +910,7 @@
                 
                 const locacaoAntiga = String(linha[2] || '-').trim();
                 const numCaixa = String(linha[8] || '-').trim();
+                const numPalete = String(linha[10] || '-').trim(); // NOVO: Coluna K (N° PALETE)
 
                 let locFixa = "";
                 const valUpper = validacao.toUpperCase();
@@ -944,6 +950,7 @@
                             itemExistente.subItens.push({
                                 locacaoAntiga: locacaoAntiga,
                                 numCaixa: numCaixa,
+                                numPalete: numPalete, // NOVO
                                 qtd: qtdResgate,
                                 qtdOriginal: qtdResgate, 
                                 valorTotal: valorTotal,
@@ -967,6 +974,7 @@
                                 subItens: [{
                                     locacaoAntiga: locacaoAntiga,
                                     numCaixa: numCaixa,
+                                    numPalete: numPalete, // NOVO
                                     qtd: qtdResgate,
                                     qtdOriginal: qtdResgate, 
                                     valorTotal: valorTotal,
@@ -979,7 +987,6 @@
                 });
             }
 
-            // Aplicando a ordenação natural logo após o processamento
             ordenarDadosExibicao();
 
             window.planilhaCarregada = true;
@@ -1278,6 +1285,26 @@
             renderizarListaItens();
         }
 
+        // NOVO: Edição de Lote
+        function editarLote(posicaoNome, index) {
+            if (window.modoHistorico) return;
+            const itemObj = window.dadosResgates[posicaoNome][index];
+            const atual = itemObj.lote;
+            const novo = prompt("Digite o novo Lote:", atual);
+            
+            if (novo !== null && novo.trim() !== "") {
+                const novoLote = novo.trim();
+                itemObj.lote = novoLote;
+                if (itemObj.subItens && itemObj.subItens.length > 0) {
+                    itemObj.subItens.forEach(sub => {
+                        sub.loteOriginal = novoLote;
+                    });
+                }
+                salvarEstado();
+                renderizarListaItens();
+            }
+        }
+
         function editarDestino(posicaoNome, index) {
             if (window.modoHistorico) return;
             const atual = window.dadosResgates[posicaoNome][index].destino;
@@ -1285,7 +1312,7 @@
             
             if (novo !== null && novo.trim() !== "") {
                 window.dadosResgates[posicaoNome][index].destino = novo.trim();
-                ordenarDadosExibicao(); // Reordena a lista logo após editar manual
+                ordenarDadosExibicao();
                 salvarEstado();
                 atualizarDropdowns();
                 renderizarListaItens();
@@ -1377,7 +1404,7 @@
             const itens = window.dadosResgates[posicaoNome] || [];
             return itens.filter(itemObj => {
                 if (itemObj.indisponivel) return false;
-                if (itemObj.qtd <= 0) return false; // ESCONDE ZERADOS DA TELA
+                if (itemObj.qtd <= 0) return false;
                 if (window.abaDetalhes === 'pendentes' && itemObj.checado) return false;
                 if (window.abaDetalhes === 'resgatados' && !itemObj.checado) return false;
                 if (skusSel.length > 0 && !skusSel.includes(itemObj.item)) return false;
@@ -1401,7 +1428,6 @@
             let countResgatados = 0;
 
             todosItens.forEach(i => {
-                // Conta apenas itens que não estão zerados
                 if (!i.indisponivel && i.qtd > 0) {
                     if (i.checado) countResgatados++;
                     else countPendentes++;
@@ -1438,7 +1464,7 @@
                     <li class="item-row ${classeMarcado}">
                         <input type="checkbox" ${checado} ${somenteLeitura} onchange="alternarCheck('${posicaoNome}', ${index})">
                         <div class="item-dados">
-                            <strong>Item:</strong> ${itemObj.item} &nbsp;|&nbsp; <strong>Lote(s):</strong> ${itemObj.lote} <br>
+                            <strong>Item:</strong> ${itemObj.item} &nbsp;|&nbsp; <strong>Lote(s):</strong> ${itemObj.lote} ${window.modoHistorico ? '' : `<span class="edit-icon" onclick="editarLote('${posicaoNome}',${index})" title="Editar Lote">✏️</span>`} <br>
                             <span style="font-size: 0.85rem; color: #718096; display: inline-block; margin-top: 6px;">
                                 Validação: <span class="badge-valid">${itemObj.validacao}</span>
                             </span>
@@ -2011,6 +2037,7 @@
                     const subItensToProcess = item.subItens || [{
                         locacaoAntiga: item.locacaoAntiga || "-",
                         numCaixa: item.numCaixa || "-",
+                        numPalete: item.numPalete || "-",
                         qtd: item.qtd,
                         valorTotal: item.valorTotal,
                         loteOriginal: item.lote
@@ -2025,6 +2052,7 @@
                             "QUANTIDADE RESGATADA": sub.qtd,
                             "LOTE": sub.loteOriginal, 
                             "N° CX": tratarDadoNumerico(sub.numCaixa),
+                            "N° PALETE": tratarDadoNumerico(sub.numPalete || "-"), // NOVO
                             "DESTINO": item.destino,
                             "QUAL RESGATE": pos.nome,
                             "LOC. FIXA": item.locFixa ? item.locFixa : "-",
@@ -2054,7 +2082,7 @@
             
             for(let R = range.s.r; R <= range.e.r; R++) {
                 if (R > 0) {
-                    const cellValor = worksheet[XLSX.utils.encode_cell({r: R, c: 9})]; 
+                    const cellValor = worksheet[XLSX.utils.encode_cell({r: R, c: 10})]; // Coluna K (VALOR)
                     if(cellValor) {
                         cellValor.t = 'n'; 
                         cellValor.z = '"R$ "#,##0.00'; 
@@ -2096,6 +2124,7 @@
                 const subItensToProcess = item.subItens || [{
                     locacaoAntiga: item.locacaoAntiga || "-",
                     numCaixa: item.numCaixa || "-",
+                    numPalete: item.numPalete || "-",
                     qtd: item.qtd,
                     valorTotal: item.valorTotal,
                     loteOriginal: item.lote
@@ -2110,6 +2139,7 @@
                         "QUANTIDADE RESGATADA": sub.qtd,
                         "LOTE": sub.loteOriginal,
                         "N° CX": tratarDadoNumerico(sub.numCaixa),
+                        "N° PALETE": tratarDadoNumerico(sub.numPalete || "-"), // NOVO
                         "DESTINO": item.destino,
                         "QUAL RESGATE": posicao,
                         "LOC. FIXA": item.locFixa ? item.locFixa : "-",
@@ -2138,7 +2168,7 @@
             
             for(let R = range.s.r; R <= range.e.r; R++) {
                 if (R > 0) {
-                    const cellValor = worksheet[XLSX.utils.encode_cell({r: R, c: 9})]; 
+                    const cellValor = worksheet[XLSX.utils.encode_cell({r: R, c: 10})]; // Coluna K (VALOR)
                     if(cellValor) {
                         cellValor.t = 'n'; 
                         cellValor.z = '"R$ "#,##0.00'; 
