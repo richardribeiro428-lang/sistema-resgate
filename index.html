@@ -197,6 +197,20 @@
         .item-row { padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; gap: 15px; }
         .item-row.marcado { opacity: 0.6; background-color: #f7fafc; }
         .item-row input[type="checkbox"] { width: 22px; height: 22px; cursor: pointer; accent-color: #e60000; }
+
+        /* NUMERAÇÃO DA ABA GANHO */
+        .item-numero {
+            min-width: 30px;
+            font-weight: 800;
+            color: #2b6cb0;
+            font-size: 0.85rem;
+            text-align: center;
+            background-color: #ebf8ff;
+            border: 1px solid #bee3f8;
+            border-radius: 6px;
+            padding: 4px 6px;
+            flex-shrink: 0;
+        }
         
         .item-dados { flex-grow: 1; font-size: 0.95rem; color: #4a5568;}
         .item-dados strong { color: #38a169; } 
@@ -1482,6 +1496,9 @@
                 
                 const btnDevolver = window.modoHistorico ? '' : `<button class="btn-item-devolver ${itemObj.devolvido ? 'ativo' : ''}" onclick="alternarDevolucao('${posicaoNome}', ${index})" title="Marcar como devolvido">${itemObj.devolvido ? '📦 Devolvido' : '📦 Devolver'}</button>`;
 
+                // NUMERAÇÃO EXCLUSIVA PARA A ABA GANHO
+                const htmlNumero = posicaoNome === 'Ganho' ? `<span class="item-numero">${qtdFiltrada}</span>` : '';
+
                 let htmlLocFixa = '';
                 if (itemObj.locFixa) {
                     htmlLocFixa = `
@@ -1497,6 +1514,7 @@
 
                 listaHtml += `
                     <li class="item-row ${classeMarcado}">
+                        ${htmlNumero}
                         <input type="checkbox" ${checado} ${somenteLeitura} onchange="alternarCheck('${posicaoNome}', ${index})">
                         <div class="item-dados">
                             <strong>Item:</strong> ${itemObj.item} &nbsp;|&nbsp; <strong>Lote(s):</strong> ${itemObj.lote} ${window.modoHistorico ? '' : `<span class="edit-icon" onclick="editarLote('${posicaoNome}',${index})" title="Editar Lote">✏️</span>`} <br>
@@ -1853,7 +1871,6 @@
                 
                 window.dashDataChart.labels.push(pos.nome);
 
-                // NOVO: Processa itens marcados como FALTA para a aba de Sobras/Desconsiderados
                 todosItensPosicao.forEach(i => {
                     if (i.indisponivel) {
                         const subs = i.subItens || [{
