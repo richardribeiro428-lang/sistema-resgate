@@ -353,7 +353,7 @@
                                 </div>
                             </div>
 
-                            <!-- Dropdown Multi-Select LOTE (NOVO) -->
+                            <!-- Dropdown Multi-Select LOTE -->
                             <div class="filtro-item">
                                 <label>Lote:</label>
                                 <div id="dropdown-lote" class="dropdown-check-list">
@@ -982,6 +982,7 @@
                                 checado: false,
                                 validacao: validacao,
                                 indisponivel: false,
+                                motivoFalta: "",
                                 devolvido: false,
                                 subItens: [{
                                     locacaoAntiga: locacaoAntiga,
@@ -1091,7 +1092,7 @@
             };
             
             updateLabel('chk-sku', 'lbl-sku-selecionados');
-            updateLabel('chk-lote', 'lbl-lote-selecionados'); // NOVO
+            updateLabel('chk-lote', 'lbl-lote-selecionados');
             updateLabel('chk-validacao', 'lbl-validacao-selecionados');
             updateLabel('chk-destino', 'lbl-destinos-selecionados');
         }
@@ -1107,7 +1108,7 @@
             if (!posicaoNome || !window.dadosResgates[posicaoNome]) return;
 
             const skusSel = getSelecionados('.chk-sku');
-            const lotesSel = getSelecionados('.chk-lote'); // NOVO
+            const lotesSel = getSelecionados('.chk-lote');
             const valsSel = getSelecionados('.chk-validacao');
             const destsSel = getSelecionados('.chk-destino');
             const filtroDevolucao = document.getElementById('filtro-devolucao').value;
@@ -1125,7 +1126,7 @@
             });
 
             const skusUnicos = [...new Set(itensAba.map(i => i.item))].sort((a, b) => a.localeCompare(b));
-            const lotesUnicos = [...new Set(itensAba.map(i => i.lote))].sort((a, b) => a.localeCompare(b)); // NOVO
+            const lotesUnicos = [...new Set(itensAba.map(i => i.lote))].sort((a, b) => a.localeCompare(b));
             const valsUnicas = [...new Set(itensAba.map(i => i.validacao))].sort((a, b) => a.localeCompare(b));
             const destsUnicos = [...new Set(itensAba.map(i => i.destino))].sort((a, b) => a.localeCompare(b));
             
@@ -1141,7 +1142,7 @@
             };
             
             document.getElementById('lista-sku-chk').innerHTML = buildHtml(skusUnicos, skusSel, 'busca-sku', 'sku-item', 'chk-sku', 'Pesquisar SKU...');
-            document.getElementById('lista-lote-chk').innerHTML = buildHtml(lotesUnicos, lotesSel, 'busca-lote', 'lote-item', 'chk-lote', 'Pesquisar Lote...'); // NOVO
+            document.getElementById('lista-lote-chk').innerHTML = buildHtml(lotesUnicos, lotesSel, 'busca-lote', 'lote-item', 'chk-lote', 'Pesquisar Lote...');
             document.getElementById('lista-validacao-chk').innerHTML = buildHtml(valsUnicas, valsSel, 'busca-validacao', 'validacao-item', 'chk-validacao', 'Pesquisar Validação...');
             document.getElementById('lista-destinos-chk').innerHTML = buildHtml(destsUnicos, destsSel, 'busca-destino', 'dest-item', 'chk-destino', 'Pesquisar Destino...');
             
@@ -1154,7 +1155,7 @@
             if (!posicaoNome || !window.dadosResgates[posicaoNome]) return;
 
             const skusSel = getSelecionados('.chk-sku');
-            const lotesSel = getSelecionados('.chk-lote'); // NOVO
+            const lotesSel = getSelecionados('.chk-lote');
             const valsSel = getSelecionados('.chk-validacao');
             const destsSel = getSelecionados('.chk-destino');
             const filtroDevolucao = document.getElementById('filtro-devolucao').value;
@@ -1216,7 +1217,7 @@
             });
 
             filtrarDropdown('busca-sku', 'sku-item');
-            filtrarDropdown('busca-lote', 'lote-item'); // NOVO
+            filtrarDropdown('busca-lote', 'lote-item');
             filtrarDropdown('busca-validacao', 'validacao-item');
             filtrarDropdown('busca-destino', 'dest-item');
         }
@@ -1429,7 +1430,7 @@
         function obterItensFiltrados() {
             const posicaoNome = window.posicaoAtual;
             const skusSel = getSelecionados('.chk-sku');
-            const lotesSel = getSelecionados('.chk-lote'); // NOVO
+            const lotesSel = getSelecionados('.chk-lote');
             const valsSel = getSelecionados('.chk-validacao');
             const destsSel = getSelecionados('.chk-destino');
             const filtroDevolucao = document.getElementById('filtro-devolucao').value;
@@ -1441,7 +1442,7 @@
                 if (window.abaDetalhes === 'pendentes' && itemObj.checado) return false;
                 if (window.abaDetalhes === 'resgatados' && !itemObj.checado) return false;
                 if (skusSel.length > 0 && !skusSel.includes(itemObj.item)) return false;
-                if (lotesSel.length > 0 && !lotesSel.includes(itemObj.lote)) return false; // NOVO
+                if (lotesSel.length > 0 && !lotesSel.includes(itemObj.lote)) return false;
                 if (valsSel.length > 0 && !valsSel.includes(itemObj.validacao)) return false;
                 if (destsSel.length > 0 && !destsSel.includes(itemObj.destino)) return false;
                 if (filtroDevolucao === 'Sim' && !itemObj.devolvido) return false;
@@ -1597,13 +1598,20 @@
         function marcarIndisponivel(posicaoNome, index) {
             if (window.modoHistorico) return;
             const numeroItem = window.dadosResgates[posicaoNome][index].item;
-            if (confirm(`Tem certeza que deseja marcar o Item ${numeroItem} como FALTA?\n\nEle sairá do controle e constará como Falta no relatório em excel.`)) {
-                window.dadosResgates[posicaoNome][index].indisponivel = true;
-                window.dadosResgates[posicaoNome][index].checado = false;
-                salvarEstado();
-                atualizarDropdowns();
-                renderizarListaItens();
+            const motivo = prompt(`Informe o MOTIVO para marcar o Item ${numeroItem} como FALTA:\n\n(Ele sairá do controle e constará como Falta no relatório em Excel)`);
+            
+            if (motivo === null) return; // Usuário clicou em Cancelar
+            if (motivo.trim() === "") {
+                alert("Por favor, informe um motivo para marcar o item como Falta.");
+                return;
             }
+
+            window.dadosResgates[posicaoNome][index].indisponivel = true;
+            window.dadosResgates[posicaoNome][index].checado = false;
+            window.dadosResgates[posicaoNome][index].motivoFalta = motivo.trim();
+            salvarEstado();
+            atualizarDropdowns();
+            renderizarListaItens();
         }
 
         function voltarParaPastas() { renderizarPastas(); }
@@ -2094,6 +2102,7 @@
                             "VALOR": sub.valorTotal, 
                             "STATUS (NO SISTEMA)": item.indisponivel ? "Indisponível / Falta" : (item.checado ? "Concluído" : "Pendente"),
                             "JÁ DEVOLVIDO?": txtDevolvido,
+                            "MOTIVO FALTA": item.indisponivel ? (item.motivoFalta || "Não informado") : "-",
                             "_indisponivel": item.indisponivel 
                         };
                         dadosExportacao.push(linhaObj);
@@ -2181,6 +2190,7 @@
                         "VALOR": sub.valorTotal, 
                         "STATUS (NO SISTEMA)": item.indisponivel ? "Indisponível / Falta" : (item.checado ? "Concluído" : "Pendente"),
                         "JÁ DEVOLVIDO?": txtDevolvido,
+                        "MOTIVO FALTA": item.indisponivel ? (item.motivoFalta || "Não informado") : "-",
                         "_indisponivel": item.indisponivel 
                     };
                     dadosExportacao.push(linhaObj);
