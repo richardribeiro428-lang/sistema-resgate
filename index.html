@@ -21,11 +21,13 @@
             height: 100vh;
             background-color: #f4f5f7;
             overflow: hidden;
+            position: relative;
         }
 
-        /* --- PAINEL ESQUERDO --- */
+        /* --- PAINEL ESQUERDO RETRÁTIL --- */
         .left-panel {
             width: 22%;
+            min-width: 240px;
             background-color: #001529;
             color: white;
             padding: 50px 25px;
@@ -33,6 +35,17 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
+            transition: width 0.3s ease, min-width 0.3s ease, padding 0.3s ease;
+            flex-shrink: 0;
+        }
+        .left-panel.recolhido {
+            width: 0 !important;
+            min-width: 0 !important;
+            padding: 0 !important;
+        }
+        .left-panel.recolhido > * {
+            opacity: 0;
+            pointer-events: none;
         }
         .left-panel::before {
             content: ''; position: absolute; top: -50px; right: -50px;
@@ -43,6 +56,36 @@
             content: ''; position: absolute; bottom: -100px; right: -50px;
             width: 300px; height: 300px; background-color: #e60000;
             border-radius: 80px; transform: rotate(15deg); z-index: 0;
+        }
+
+        /* Botão flutuante para recolher/expandir menu */
+        .btn-toggle-sidebar {
+            position: fixed;
+            top: 50%;
+            left: 22%;
+            transform: translateY(-50%);
+            z-index: 999;
+            width: 26px;
+            height: 54px;
+            background-color: #001529;
+            color: #ffffff;
+            border: 2px solid #e60000;
+            border-left: none;
+            border-radius: 0 10px 10px 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 800;
+            box-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+            transition: left 0.3s ease, background-color 0.2s;
+        }
+        .btn-toggle-sidebar:hover {
+            background-color: #e60000;
+        }
+        body.sidebar-recolhida .btn-toggle-sidebar {
+            left: 0;
         }
         
         .logo-placeholder { font-weight: 800; font-size: 1.5rem; letter-spacing: 2px; margin-bottom: 40px; z-index: 1;}
@@ -61,18 +104,23 @@
 
         /* --- PAINEL DIREITO --- */
         .right-panel {
+            flex-grow: 1;
             width: 78%;
             padding: 30px;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow-y: auto;
+            transition: width 0.3s ease;
+        }
+        body.sidebar-recolhida .right-panel {
+            width: 100%;
         }
 
         .main-card {
             background: #ffffff;
             width: 100%;
-            max-width: 1200px;
+            max-width: 1400px;
             border-radius: 20px;
             box-shadow: 0 10px 40px rgba(0,0,0,0.06);
             padding: 40px;
@@ -196,6 +244,7 @@
         
         .item-row { padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; gap: 15px; }
         .item-row.marcado { opacity: 0.6; background-color: #f7fafc; }
+        .item-row.movimentado-item { border-left: 5px solid #1890ff; background-color: #f0f9ff; }
         .item-row input[type="checkbox"] { width: 22px; height: 22px; cursor: pointer; accent-color: #e60000; }
 
         /* NUMERAÇÃO DA ABA GANHO */
@@ -214,6 +263,16 @@
         
         .item-dados { flex-grow: 1; font-size: 0.95rem; color: #4a5568;}
         .item-dados strong { color: #38a169; } 
+        .badge-movimentado {
+            display: inline-block;
+            background-color: #1890ff;
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 6px;
+        }
         
         .badge-qtd { background-color: #ed8936; color: white; padding: 5px 12px; border-radius: 12px; font-size: 0.9rem; font-weight: bold; display: inline-flex; align-items: center; }
         .badge-destino { color: #805ad5; font-weight: bold; }
@@ -269,6 +328,173 @@
         .prog-container { display: flex; align-items: center; gap: 10px; }
         .prog-bg { flex-grow: 1; height: 8px; background-color: rgba(255,255,255,0.3); border-radius: 4px; overflow: hidden; }
         .prog-fill { height: 100%; background-color: #00ff66; transition: width 0.3s; }
+
+        /* FILTRO E BOTÕES DE MOVIMENTAÇÃO NAS SOBRAS */
+        .sobras-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            background: #ebf4ff;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #bee3f8;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .sobras-toolbar label {
+            font-weight: 700;
+            color: #2b6cb0;
+            font-size: 0.85rem;
+            margin-right: 8px;
+        }
+        .sobras-toolbar select {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid #90cdf4;
+            background: #fff;
+            color: #2c5282;
+            font-weight: 600;
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .motivo-cell-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .btn-mover-item {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background-color: #e60000;
+            color: #ffffff;
+            border: 2px solid #ffffff;
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.15s, background-color 0.2s;
+        }
+        .btn-mover-item:hover {
+            transform: scale(1.12);
+            background-color: #b30000;
+        }
+        .btn-mover-todos {
+            background-color: #e60000;
+            color: #ffffff;
+            border: 2px solid #ffffff;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-weight: 800;
+            font-size: 0.82rem;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s, transform 0.15s;
+        }
+        .btn-mover-todos:hover {
+            background-color: #b30000;
+            transform: scale(1.03);
+        }
+
+        /* MODAL DE MOVIMENTAÇÃO */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 21, 41, 0.65);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.aberto {
+            display: flex;
+        }
+        .modal-box {
+            background: #ffffff;
+            border-radius: 18px;
+            max-width: 720px;
+            width: 100%;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+            text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-box h3 {
+            margin: 0 0 8px 0;
+            color: #001529;
+            font-size: 1.4rem;
+        }
+        .modal-box p {
+            margin: 0 0 22px 0;
+            color: #718096;
+            font-size: 0.9rem;
+        }
+        .modal-grid-areas {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        .modal-area-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal-area-card:hover {
+            border-color: #1890ff;
+            background: #ebf8ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(24,144,255,0.15);
+        }
+        .modal-area-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e6f7ff;
+            color: #1890ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+        .modal-area-card span {
+            font-weight: 700;
+            color: #001529;
+            font-size: 0.88rem;
+        }
+        .btn-fechar-modal {
+            background: #edf2f7;
+            color: #4a5568;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-fechar-modal:hover {
+            background: #e2e8f0;
+        }
         
         /* GRÁFICOS GRANDES E VERTICAIS */
         .charts-wrapper { display: none; flex-direction: column; gap: 30px; width: 100%; padding-bottom: 30px; }
@@ -281,7 +507,7 @@
 </head>
 <body>
 
-    <div class="left-panel">
+    <div class="left-panel" id="left-panel">
         <div class="logo-placeholder"> LOGO </div>
         <h1>Sistema de <br><span class="highlight-red">Resgate</span></h1>
         <p>Controle, precisão e eficiência em cada etapa da gestão.</p>
@@ -298,6 +524,8 @@
             </div>
         </div>
     </div>
+
+    <button class="btn-toggle-sidebar" id="btn-toggle-sidebar" onclick="alternarMenuLateral()" title="Recolher / Expandir menu">◀</button>
 
     <div class="right-panel">
         <div class="main-card">
@@ -461,6 +689,16 @@
         </div>
     </div>
 
+    <!-- MODAL DE MOVIMENTAÇÃO DE SOBRAS/FALTAS -->
+    <div class="modal-overlay" id="modal-mover">
+        <div class="modal-box">
+            <h3 id="modal-mover-titulo">Movimentar para qual área?</h3>
+            <p id="modal-mover-desc">Selecione o setor de destino para enviar este saldo como pendente de resgate.</p>
+            <div class="modal-grid-areas" id="modal-grid-areas"></div>
+            <button class="btn-fechar-modal" onclick="fecharModalMover()">Cancelar</button>
+        </div>
+    </div>
+
     <script>
         const mapeamentoColunas = [
             { nome: "RECUSA.LOG", indexQtd: 13, indexValor: 27 },
@@ -480,11 +718,24 @@
         window.abaDetalhes = 'pendentes';
         window.modoHistorico = false;
         window.nomeHistoricoAtual = '';
+        window.filtroSobrasAtual = 'Todos';
+        window.itensParaMover = [];
         
         let graficoItens = null;
         let graficoFinanceiro = null;
 
         window.dashDataChart = { labels: [], concluidas: [], pendentes: [], devolvidas: [], naoDevolvidas: [] };
+
+        // ============================================================
+        // MENU LATERAL RETRÁTIL
+        // ============================================================
+        function alternarMenuLateral() {
+            const leftPanel = document.getElementById('left-panel');
+            const btn = document.getElementById('btn-toggle-sidebar');
+            const recolhido = leftPanel.classList.toggle('recolhido');
+            document.body.classList.toggle('sidebar-recolhida', recolhido);
+            btn.innerText = recolhido ? '▶' : '◀';
+        }
 
         // ============================================================
         // BANCO DE DADOS ONLINE - SUPABASE
@@ -1049,7 +1300,7 @@
             container.innerHTML = '';
 
             mapeamentoColunas.forEach(pos => {
-                const itensValidos = window.dadosResgates[pos.nome].filter(i => !i.indisponivel);
+                const itensValidos = (window.dadosResgates[pos.nome] || []).filter(i => !i.indisponivel);
                 
                 if (itensValidos.length > 0) {
                     const concluidos = itensValidos.filter(i => i.checado && i.qtd > 0).length;
@@ -1064,7 +1315,7 @@
                         <h4>${pos.nome}</h4>
                         <p>${isConcluido ? 'Concluído' : `${concluidos} de ${totalAtivos} resgatados`}</p>`;
                     container.appendChild(card);
-                } else if (window.dadosResgates[pos.nome].length > 0) {
+                } else if ((window.dadosResgates[pos.nome] || []).length > 0) {
                     const card = document.createElement('div');
                     card.className = `card-pasta concluido`;
                     card.onclick = () => abrirPosicao(pos.nome); 
@@ -1490,13 +1741,14 @@
                 somaPecas += itemObj.qtd;
                 const checado = itemObj.checado ? 'checked' : '';
                 const classeMarcado = itemObj.checado ? 'marcado' : '';
+                const classeMovimentado = itemObj.movimentadoDeOutraArea ? 'movimentado-item' : '';
+                const badgeMov = itemObj.movimentadoDeOutraArea ? `<span class="badge-movimentado">Movimentado de ${itemObj.origemMovimentacao || 'outra área'}</span>` : '';
                 
                 const somenteLeitura = window.modoHistorico ? 'disabled' : '';
                 const btnFalta = window.modoHistorico ? '' : `<button class="btn-falta" onclick="marcarIndisponivel('${posicaoNome}', ${index})" title="Remover item da lista">🚫 Falta</button>`;
                 
                 const btnDevolver = window.modoHistorico ? '' : `<button class="btn-item-devolver ${itemObj.devolvido ? 'ativo' : ''}" onclick="alternarDevolucao('${posicaoNome}', ${index})" title="Marcar como devolvido">${itemObj.devolvido ? '📦 Devolvido' : '📦 Devolver'}</button>`;
 
-                // NUMERAÇÃO EXCLUSIVA PARA A ABA GANHO
                 const htmlNumero = posicaoNome === 'Ganho' ? `<span class="item-numero">${qtdFiltrada}</span>` : '';
 
                 let htmlLocFixa = '';
@@ -1513,11 +1765,11 @@
                 }
 
                 listaHtml += `
-                    <li class="item-row ${classeMarcado}">
+                    <li class="item-row ${classeMarcado} ${classeMovimentado}">
                         ${htmlNumero}
                         <input type="checkbox" ${checado} ${somenteLeitura} onchange="alternarCheck('${posicaoNome}', ${index})">
                         <div class="item-dados">
-                            <strong>Item:</strong> ${itemObj.item} &nbsp;|&nbsp; <strong>Lote(s):</strong> ${itemObj.lote} ${window.modoHistorico ? '' : `<span class="edit-icon" onclick="editarLote('${posicaoNome}',${index})" title="Editar Lote">✏️</span>`} <br>
+                            <strong>Item:</strong> ${itemObj.item} &nbsp;|&nbsp; <strong>Lote(s):</strong> ${itemObj.lote} ${window.modoHistorico ? '' : `<span class="edit-icon" onclick="editarLote('${posicaoNome}',${index})" title="Editar Lote">✏️</span>`} ${badgeMov} <br>
                             <span style="font-size: 0.85rem; color: #718096; display: inline-block; margin-top: 6px;">
                                 Validação: <span class="badge-valid">${itemObj.validacao}</span>
                             </span>
@@ -1814,6 +2066,264 @@
             }
         }
 
+        // ============================================================
+        // MOVIMENTAÇÃO DE SOBRAS / FALTAS PARA OUTRA ÁREA
+        // ============================================================
+        function coletarRegistrosSobras() {
+            const registros = [];
+            mapeamentoColunas.forEach(pos => {
+                const todosItensPosicao = window.dadosResgates[pos.nome] || [];
+                todosItensPosicao.forEach((itemObj, itemIdx) => {
+                    if (!itemObj.subItens || itemObj.subItens.length === 0) {
+                        itemObj.subItens = [{
+                            locacaoAntiga: itemObj.locacaoAntiga || '-',
+                            numCaixa: itemObj.numCaixa || '-',
+                            numPalete: itemObj.numPalete || '-',
+                            qtd: itemObj.qtd,
+                            qtdOriginal: itemObj.qtd,
+                            valorTotal: itemObj.valorTotal,
+                            valorOriginal: itemObj.valorTotal,
+                            loteOriginal: itemObj.lote
+                        }];
+                    }
+
+                    if (itemObj.indisponivel) {
+                        itemObj.subItens.forEach((sub, subIdx) => {
+                            const retirada = sub.qtdOriginal !== undefined ? sub.qtdOriginal : sub.qtd;
+                            const valorRetirado = sub.valorOriginal !== undefined ? sub.valorOriginal : sub.valorTotal;
+                            if (retirada > 0) {
+                                registros.push({
+                                    posNome: pos.nome,
+                                    itemIdx,
+                                    subIdx,
+                                    itemObj,
+                                    sub,
+                                    retirada,
+                                    valorRetirado,
+                                    motivoOriginal: `Falta: ${itemObj.motivoFalta || 'Não informado'}`,
+                                    movimentadoPara: sub.movimentadoPara || ''
+                                });
+                            }
+                        });
+                    } else {
+                        itemObj.subItens.forEach((sub, subIdx) => {
+                            const retirada = (sub.qtdOriginal !== undefined ? sub.qtdOriginal : sub.qtd) - sub.qtd;
+                            const valorRetirado = (sub.valorOriginal !== undefined ? sub.valorOriginal : sub.valorTotal) - sub.valorTotal;
+                            if (retirada > 0) {
+                                registros.push({
+                                    posNome: pos.nome,
+                                    itemIdx,
+                                    subIdx,
+                                    itemObj,
+                                    sub,
+                                    retirada,
+                                    valorRetirado,
+                                    motivoOriginal: 'Ajuste de Quantidade',
+                                    movimentadoPara: sub.movimentadoPara || ''
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+            return registros;
+        }
+
+        function abrirModalMoverIndividual(posNome, itemIdx, subIdx) {
+            if (window.modoHistorico) return;
+            const registros = coletarRegistrosSobras();
+            const alvo = registros.find(r => r.posNome === posNome && r.itemIdx === itemIdx && r.subIdx === subIdx && !r.movimentadoPara);
+            if (!alvo) return;
+
+            window.itensParaMover = [alvo];
+            document.getElementById('modal-mover-titulo').innerText = `Movimentar SKU ${alvo.itemObj.item} (${alvo.retirada} pçs)`;
+            document.getElementById('modal-mover-desc').innerText = `Escolha a área de destino. O saldo entrará como pendente na nova área.`;
+
+            const grid = document.getElementById('modal-grid-areas');
+            grid.innerHTML = mapeamentoColunas
+                .filter(p => p.nome !== posNome)
+                .map(p => `
+                    <div class="modal-area-card" onclick="confirmarMovimentacao('${p.nome}')">
+                        <div class="modal-area-icon">➜</div>
+                        <span>${p.nome}</span>
+                    </div>
+                `).join('');
+
+            document.getElementById('modal-mover').classList.add('aberto');
+        }
+
+        function abrirModalMoverTodos() {
+            if (window.modoHistorico) return;
+            const pendentesMover = coletarRegistrosSobras().filter(r => !r.movimentadoPara);
+            if (pendentesMover.length === 0) {
+                alert('Todos os itens já foram movimentados ou não há itens disponíveis para movimentar.');
+                return;
+            }
+
+            window.itensParaMover = pendentesMover;
+            document.getElementById('modal-mover-titulo').innerText = `Movimentar TODOS (${pendentesMover.length} registros)`;
+            document.getElementById('modal-mover-desc').innerText = `Escolha a área de destino para enviar todos os itens ainda não movimentados.`;
+
+            const grid = document.getElementById('modal-grid-areas');
+            grid.innerHTML = mapeamentoColunas
+                .map(p => `
+                    <div class="modal-area-card" onclick="confirmarMovimentacao('${p.nome}')">
+                        <div class="modal-area-icon">➜</div>
+                        <span>${p.nome}</span>
+                    </div>
+                `).join('');
+
+            document.getElementById('modal-mover').classList.add('aberto');
+        }
+
+        function fecharModalMover() {
+            document.getElementById('modal-mover').classList.remove('aberto');
+            window.itensParaMover = [];
+        }
+
+        function confirmarMovimentacao(areaDestino) {
+            if (!window.itensParaMover || window.itensParaMover.length === 0) return;
+
+            if (!window.dadosResgates[areaDestino]) {
+                window.dadosResgates[areaDestino] = [];
+            }
+
+            let movidosCount = 0;
+            window.itensParaMover.forEach(reg => {
+                if (reg.posNome === areaDestino) return; // Não move para a mesma área
+
+                reg.sub.movimentadoPara = areaDestino;
+
+                const novoSub = {
+                    locacaoAntiga: reg.sub.locacaoAntiga || '-',
+                    numCaixa: reg.sub.numCaixa || '-',
+                    numPalete: reg.sub.numPalete || '-',
+                    qtd: reg.retirada,
+                    qtdOriginal: reg.retirada,
+                    valorTotal: reg.valorRetirado,
+                    valorOriginal: reg.valorRetirado,
+                    loteOriginal: reg.sub.loteOriginal || reg.itemObj.lote,
+                    movimentadoDeOutraArea: true,
+                    origemMovimentacao: reg.posNome
+                };
+
+                const chaveMov = `${reg.itemObj.item.toUpperCase()}|${reg.itemObj.destino.toUpperCase()}|${reg.itemObj.validacao.toUpperCase()}|MOV_${reg.posNome}`;
+                const existente = window.dadosResgates[areaDestino].find(i => i.chaveUnica === chaveMov && !i.checado && !i.indisponivel);
+
+                if (existente) {
+                    existente.qtd += reg.retirada;
+                    existente.valorTotal += reg.valorRetirado;
+                    existente.subItens.push(novoSub);
+                } else {
+                    window.dadosResgates[areaDestino].push({
+                        chaveUnica: chaveMov,
+                        item: reg.itemObj.item,
+                        lote: reg.sub.loteOriginal || reg.itemObj.lote,
+                        destino: reg.itemObj.destino,
+                        locFixa: reg.itemObj.locFixa || "",
+                        qtd: reg.retirada,
+                        valorTotal: reg.valorRetirado,
+                        checado: false,
+                        validacao: reg.itemObj.validacao,
+                        indisponivel: false,
+                        motivoFalta: "",
+                        devolvido: false,
+                        movimentadoDeOutraArea: true,
+                        origemMovimentacao: reg.posNome,
+                        subItens: [novoSub]
+                    });
+                }
+                movidosCount++;
+            });
+
+            fecharModalMover();
+            if (movidosCount > 0) {
+                ordenarDadosExibicao();
+                salvarEstado();
+                renderizarDashboard();
+                trocarVisaoDash('sobras');
+            }
+        }
+
+        function aoMudarFiltroSobras(valor) {
+            window.filtroSobrasAtual = valor;
+            renderizarTabelaSobras();
+        }
+
+        function renderizarTabelaSobras() {
+            const tbody = document.getElementById('dash-tbody-sobras');
+            if (!tbody) return;
+
+            const registros = coletarRegistrosSobras();
+            const filtro = window.filtroSobrasAtual || 'Todos';
+
+            const filtrados = registros.filter(r => {
+                if (filtro === 'Removidos') return !r.movimentadoPara;
+                if (filtro === 'Movimentados') return !!r.movimentadoPara;
+                return true;
+            });
+
+            let htmlSobras = '';
+            let totalSobras = 0;
+            let totalSobrasValor = 0;
+
+            filtrados.forEach(r => {
+                totalSobras += r.retirada;
+                totalSobrasValor += r.valorRetirado;
+
+                if (r.movimentadoPara) {
+                    htmlSobras += `<tr>
+                        <td>${r.posNome}</td>
+                        <td class="center-cell">${r.sub.locacaoAntiga || '-'}</td>
+                        <td class="center-cell">${r.sub.numCaixa || '-'}</td>
+                        <td class="center-cell">${r.itemObj.item}</td>
+                        <td class="center-cell" style="color: #fff; background-color:#1890ff; font-weight: bold;">- ${r.retirada} peças</td>
+                        <td class="center-cell" style="color: #fff; background-color:#1890ff; font-weight: bold;">- R$ ${formatarMoeda(r.valorRetirado)}</td>
+                        <td class="center-cell" style="color: #fff; background-color:#1890ff; font-weight: bold;">Movimentado para ${r.movimentadoPara}</td>
+                    </tr>`;
+                } else {
+                    const btnMover = window.modoHistorico ? '' : `<button class="btn-mover-item" onclick="abrirModalMoverIndividual('${r.posNome}', ${r.itemIdx}, ${r.subIdx})" title="Movimentar para outra área">!</button>`;
+                    htmlSobras += `<tr>
+                        <td>${r.posNome}</td>
+                        <td class="center-cell">${r.sub.locacaoAntiga || '-'}</td>
+                        <td class="center-cell">${r.sub.numCaixa || '-'}</td>
+                        <td class="center-cell">${r.itemObj.item}</td>
+                        <td class="center-cell" style="color: #fff; background-color:#e60000; font-weight: bold;">- ${r.retirada} peças</td>
+                        <td class="center-cell" style="color: #fff; background-color:#e60000; font-weight: bold;">- R$ ${formatarMoeda(r.valorRetirado)}</td>
+                        <td class="center-cell">
+                            <div class="motivo-cell-wrap">
+                                <span>${r.motivoOriginal}</span>
+                                ${btnMover}
+                            </div>
+                        </td>
+                    </tr>`;
+                }
+            });
+
+            if (htmlSobras === '') {
+                htmlSobras = `<tr><td colspan="7" class="center-cell" style="background-color:#f4f5f7; color: #718096;">Nenhum item encontrado para este filtro.</td></tr>`;
+            } else {
+                const temPendentesMover = registros.some(r => !r.movimentadoPara);
+                const btnMoverTodos = (!window.modoHistorico && temPendentesMover)
+                    ? `<button class="btn-mover-todos" onclick="abrirModalMoverTodos()" title="Movimentar todos os itens pendentes para uma área">! Mover Tudo</button>`
+                    : '';
+
+                htmlSobras += `<tr class="row-total">
+                    <td colspan="4">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>${btnMoverTodos}</div>
+                            <span>Total de Sobras / Faltas:</span>
+                        </div>
+                    </td>
+                    <td class="center-cell" style="background-color:${filtro === 'Movimentados' ? '#1890ff' : '#e60000'} !important;">- ${totalSobras} peças</td>
+                    <td class="center-cell" style="background-color:${filtro === 'Movimentados' ? '#1890ff' : '#e60000'} !important;">- R$ ${formatarMoeda(totalSobrasValor)}</td>
+                    <td style="background-color:#00B050 !important;"></td>
+                </tr>`;
+            }
+
+            tbody.innerHTML = htmlSobras;
+        }
+
         function renderizarDashboard() {
             let layoutDash = `
                 <div class="dash-tabs">
@@ -1845,6 +2355,16 @@
                 </div>
 
                 <div id="dash-view-sobras" style="display: none;">
+                    <div class="sobras-toolbar">
+                        <div>
+                            <label for="filtro-sobras-status">Filtrar por status:</label>
+                            <select id="filtro-sobras-status" onchange="aoMudarFiltroSobras(this.value)">
+                                <option value="Todos" ${window.filtroSobrasAtual === 'Todos' ? 'selected' : ''}>Todos</option>
+                                <option value="Removidos" ${window.filtroSobrasAtual === 'Removidos' ? 'selected' : ''}>🔴 Removidos / Sem Saldo</option>
+                                <option value="Movimentados" ${window.filtroSobrasAtual === 'Movimentados' ? 'selected' : ''}>🔵 Movimentados para outra área</option>
+                            </select>
+                        </div>
+                    </div>
                     <table class="dashboard-table">
                         <thead><tr><th>Setor</th><th>Locação Antiga</th><th>Nº CX</th><th>SKU</th><th>Quantidade Retirada</th><th>Valor Retirado</th><th>Motivo</th></tr></thead>
                         <tbody id="dash-tbody-sobras"></tbody>
@@ -1854,9 +2374,6 @@
             document.getElementById('dashboard-conteudo').innerHTML = layoutDash;
 
             let htmlTbody = '';
-            let htmlSobras = ''; 
-            let totalSobras = 0; 
-            let totalSobrasValor = 0; 
             let somaGeralValor = 0;
             let totalPecasGeral = 0;
             let totalItensConcluidosGeral = 0;
@@ -1871,34 +2388,6 @@
                 
                 window.dashDataChart.labels.push(pos.nome);
 
-                todosItensPosicao.forEach(i => {
-                    if (i.indisponivel) {
-                        const subs = i.subItens || [{
-                            locacaoAntiga: i.locacaoAntiga || '-',
-                            numCaixa: i.numCaixa || '-',
-                            qtdOriginal: i.qtd,
-                            valorOriginal: i.valorTotal
-                        }];
-                        subs.forEach(sub => {
-                            const retirada = sub.qtdOriginal !== undefined ? sub.qtdOriginal : sub.qtd;
-                            const valorRetirado = sub.valorOriginal !== undefined ? sub.valorOriginal : sub.valorTotal;
-                            if (retirada > 0) {
-                                htmlSobras += `<tr>
-                                    <td>${pos.nome}</td>
-                                    <td class="center-cell">${sub.locacaoAntiga || '-'}</td>
-                                    <td class="center-cell">${sub.numCaixa || '-'}</td>
-                                    <td class="center-cell">${i.item}</td>
-                                    <td class="center-cell" style="color: #fff; background-color:#e60000; font-weight: bold;">- ${retirada} peças</td>
-                                    <td class="center-cell" style="color: #fff; background-color:#e60000; font-weight: bold;">- R$ ${formatarMoeda(valorRetirado)}</td>
-                                    <td class="center-cell">Falta: ${i.motivoFalta || 'Não informado'}</td>
-                                </tr>`;
-                                totalSobras += retirada;
-                                totalSobrasValor += valorRetirado;
-                            }
-                        });
-                    }
-                });
-
                 let valorPosicao = 0;
                 let qtdPecasPosicao = 0;
                 let linhasConcluidas = 0;
@@ -1911,28 +2400,6 @@
 
                 if(itensValidos.length > 0) {
                     itensValidos.forEach(i => {
-                        
-                        if(i.subItens) {
-                            i.subItens.forEach(sub => {
-                                const retirada = sub.qtdOriginal - sub.qtd;
-                                const valorRetirado = sub.valorOriginal - sub.valorTotal; 
-
-                                if(retirada > 0) {
-                                    htmlSobras += `<tr>
-                                        <td>${pos.nome}</td>
-                                        <td class="center-cell">${sub.locacaoAntiga || '-'}</td>
-                                        <td class="center-cell">${sub.numCaixa}</td>
-                                        <td class="center-cell">${i.item}</td>
-                                        <td class="center-cell" style="color: #fff; background-color:#e60000; font-weight: bold;">- ${retirada} peças</td>
-                                        <td class="center-cell" style="color: #fff; background-color:#e60000; font-weight: bold;">- R$ ${formatarMoeda(valorRetirado)}</td>
-                                        <td class="center-cell">Ajuste de Quantidade</td>
-                                    </tr>`;
-                                    totalSobras += retirada;
-                                    totalSobrasValor += valorRetirado; 
-                                }
-                            });
-                        }
-
                         if (i.qtd > 0) {
                             countItensAtivos++;
                             valorPosicao += i.valorTotal; 
@@ -1997,17 +2464,7 @@
             </tr>`;
             document.getElementById('dash-tbody').innerHTML = htmlTbody;
 
-            if(htmlSobras === '') {
-                htmlSobras = `<tr><td colspan="7" class="center-cell" style="background-color:#f4f5f7; color: #718096;">Nenhum item retirado da consideração original.</td></tr>`;
-            } else {
-                htmlSobras += `<tr class="row-total">
-                    <td colspan="4" style="text-align: right;">Total de Sobras / Faltas:</td>
-                    <td class="center-cell" style="background-color:#e60000 !important;">- ${totalSobras} peças</td>
-                    <td class="center-cell" style="background-color:#e60000 !important;">- R$ ${formatarMoeda(totalSobrasValor)}</td>
-                    <td style="background-color:#00B050 !important;"></td>
-                </tr>`;
-            }
-            document.getElementById('dash-tbody-sobras').innerHTML = htmlSobras;
+            renderizarTabelaSobras();
         }
 
         function desenharGraficos() {
@@ -2116,60 +2573,7 @@
             });
         }
 
-        function exportarExcel() {
-            let dadosExportacao = [];
-            
-            mapeamentoColunas.forEach(pos => {
-                const itens = window.dadosResgates[pos.nome];
-
-                itens.forEach(item => {
-                    const txtDevolvido = item.devolvido ? 'Já Devolvido' : 'Não Devolvido';
-                    
-                    const subItensToProcess = item.subItens || [{
-                        locacaoAntiga: item.locacaoAntiga || "-",
-                        numCaixa: item.numCaixa || "-",
-                        numPalete: item.numPalete || "-",
-                        qtd: item.qtd,
-                        valorTotal: item.valorTotal,
-                        loteOriginal: item.lote
-                    }];
-
-                    subItensToProcess.forEach(sub => {
-                        if(sub.qtd <= 0) return; 
-
-                        const linhaObj = {
-                            "LOCAÇÃO ANTIGA": sub.locacaoAntiga,
-                            "SKU": tratarDadoNumerico(item.item),
-                            "QUANTIDADE RESGATADA": sub.qtd,
-                            "LOTE": sub.loteOriginal, 
-                            "N° CX": tratarDadoNumerico(sub.numCaixa),
-                            "N° PALETE": tratarDadoNumerico(sub.numPalete || "-"),
-                            "DESTINO": item.destino,
-                            "QUAL RESGATE": pos.nome,
-                            "LOC. FIXA": item.locFixa ? item.locFixa : "-",
-                            "VALIDAÇÃO QUALIDADE GB": item.validacao,
-                            "VALOR": sub.valorTotal, 
-                            "STATUS (NO SISTEMA)": item.indisponivel ? "Indisponível / Falta" : (item.checado ? "Concluído" : "Pendente"),
-                            "JÁ DEVOLVIDO?": txtDevolvido,
-                            "MOTIVO FALTA": item.indisponivel ? (item.motivoFalta || "Não informado") : "-",
-                            "_indisponivel": item.indisponivel 
-                        };
-                        dadosExportacao.push(linhaObj);
-                    });
-                });
-            });
-
-            ordenarDadosExportacao(dadosExportacao);
-
-            const linhasVermelhas = [];
-            dadosExportacao.forEach((linha, idx) => {
-                if (linha._indisponivel) {
-                    linhasVermelhas.push(idx + 1); 
-                }
-                delete linha._indisponivel;
-            });
-
-            const worksheet = XLSX.utils.json_to_sheet(dadosExportacao);
+        function aplicarEstilosExportacao(worksheet, linhasVermelhas, linhasAzuis) {
             const range = XLSX.utils.decode_range(worksheet['!ref'] || "A1");
             
             for(let R = range.s.r; R <= range.e.r; R++) {
@@ -2190,8 +2594,87 @@
                             font: { color: { rgb: "FFFFFFFF" }, bold: true } 
                         };
                     }
+                } else if (linhasAzuis.includes(R)) {
+                    for(let C = range.s.c; C <= range.e.c; C++) {
+                        const cellAddress = XLSX.utils.encode_cell({r: R, c: C});
+                        if(!worksheet[cellAddress]) continue;
+                        worksheet[cellAddress].s = {
+                            fill: { fgColor: { rgb: "FF0070C0" } }, 
+                            font: { color: { rgb: "FFFFFFFF" }, bold: true } 
+                        };
+                    }
                 }
             }
+        }
+
+        function exportarExcel() {
+            let dadosExportacao = [];
+            
+            mapeamentoColunas.forEach(pos => {
+                const itens = window.dadosResgates[pos.nome] || [];
+
+                itens.forEach(item => {
+                    const txtDevolvido = item.devolvido ? 'Já Devolvido' : 'Não Devolvido';
+                    
+                    const subItensToProcess = item.subItens || [{
+                        locacaoAntiga: item.locacaoAntiga || "-",
+                        numCaixa: item.numCaixa || "-",
+                        numPalete: item.numPalete || "-",
+                        qtd: item.qtd,
+                        valorTotal: item.valorTotal,
+                        loteOriginal: item.lote
+                    }];
+
+                    subItensToProcess.forEach(sub => {
+                        if(sub.qtd <= 0) return; 
+
+                        const isMovimentado = !!(item.movimentadoDeOutraArea || sub.movimentadoDeOutraArea);
+                        let txtMotivo = "-";
+                        if (item.indisponivel) {
+                            txtMotivo = sub.movimentadoPara ? `Movimentado para ${sub.movimentadoPara}` : (item.motivoFalta || "Não informado");
+                        } else if (isMovimentado) {
+                            txtMotivo = `Movimentado de ${sub.origemMovimentacao || item.origemMovimentacao || "outra área"}`;
+                        }
+
+                        const linhaObj = {
+                            "LOCAÇÃO ANTIGA": sub.locacaoAntiga,
+                            "SKU": tratarDadoNumerico(item.item),
+                            "QUANTIDADE RESGATADA": sub.qtd,
+                            "LOTE": sub.loteOriginal, 
+                            "N° CX": tratarDadoNumerico(sub.numCaixa),
+                            "N° PALETE": tratarDadoNumerico(sub.numPalete || "-"),
+                            "DESTINO": item.destino,
+                            "QUAL RESGATE": pos.nome,
+                            "LOC. FIXA": item.locFixa ? item.locFixa : "-",
+                            "VALIDAÇÃO QUALIDADE GB": item.validacao,
+                            "VALOR": sub.valorTotal, 
+                            "STATUS (NO SISTEMA)": item.indisponivel ? "Indisponível / Falta" : (item.checado ? "Concluído" : "Pendente"),
+                            "JÁ DEVOLVIDO?": txtDevolvido,
+                            "MOTIVO FALTA": txtMotivo,
+                            "_indisponivel": item.indisponivel,
+                            "_movimentado": isMovimentado
+                        };
+                        dadosExportacao.push(linhaObj);
+                    });
+                });
+            });
+
+            ordenarDadosExportacao(dadosExportacao);
+
+            const linhasVermelhas = [];
+            const linhasAzuis = [];
+            dadosExportacao.forEach((linha, idx) => {
+                if (linha._indisponivel) {
+                    linhasVermelhas.push(idx + 1); 
+                } else if (linha._movimentado) {
+                    linhasAzuis.push(idx + 1);
+                }
+                delete linha._indisponivel;
+                delete linha._movimentado;
+            });
+
+            const worksheet = XLSX.utils.json_to_sheet(dadosExportacao);
+            aplicarEstilosExportacao(worksheet, linhasVermelhas, linhasAzuis);
 
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, "Relação de Resgates");
@@ -2225,6 +2708,14 @@
                 subItensToProcess.forEach(sub => {
                     if(sub.qtd <= 0) return; 
 
+                    const isMovimentado = !!(item.movimentadoDeOutraArea || sub.movimentadoDeOutraArea);
+                    let txtMotivo = "-";
+                    if (item.indisponivel) {
+                        txtMotivo = sub.movimentadoPara ? `Movimentado para ${sub.movimentadoPara}` : (item.motivoFalta || "Não informado");
+                    } else if (isMovimentado) {
+                        txtMotivo = `Movimentado de ${sub.origemMovimentacao || item.origemMovimentacao || "outra área"}`;
+                    }
+
                     const linhaObj = {
                         "LOCAÇÃO ANTIGA": sub.locacaoAntiga,
                         "SKU": tratarDadoNumerico(item.item),
@@ -2239,8 +2730,9 @@
                         "VALOR": sub.valorTotal, 
                         "STATUS (NO SISTEMA)": item.indisponivel ? "Indisponível / Falta" : (item.checado ? "Concluído" : "Pendente"),
                         "JÁ DEVOLVIDO?": txtDevolvido,
-                        "MOTIVO FALTA": item.indisponivel ? (item.motivoFalta || "Não informado") : "-",
-                        "_indisponivel": item.indisponivel 
+                        "MOTIVO FALTA": txtMotivo,
+                        "_indisponivel": item.indisponivel,
+                        "_movimentado": isMovimentado
                     };
                     dadosExportacao.push(linhaObj);
                 });
@@ -2249,36 +2741,19 @@
             ordenarDadosExportacao(dadosExportacao);
 
             const linhasVermelhas = [];
+            const linhasAzuis = [];
             dadosExportacao.forEach((linha, idx) => {
                 if (linha._indisponivel) {
                     linhasVermelhas.push(idx + 1); 
+                } else if (linha._movimentado) {
+                    linhasAzuis.push(idx + 1);
                 }
                 delete linha._indisponivel;
+                delete linha._movimentado;
             });
 
             const worksheet = XLSX.utils.json_to_sheet(dadosExportacao);
-            const range = XLSX.utils.decode_range(worksheet['!ref'] || "A1");
-            
-            for(let R = range.s.r; R <= range.e.r; R++) {
-                if (R > 0) {
-                    const cellValor = worksheet[XLSX.utils.encode_cell({r: R, c: 10})]; // Coluna K (VALOR)
-                    if(cellValor) {
-                        cellValor.t = 'n'; 
-                        cellValor.z = '"R$ "#,##0.00'; 
-                    }
-                }
-
-                if (linhasVermelhas.includes(R)) {
-                    for(let C = range.s.c; C <= range.e.c; C++) {
-                        const cellAddress = XLSX.utils.encode_cell({r: R, c: C});
-                        if(!worksheet[cellAddress]) continue;
-                        worksheet[cellAddress].s = {
-                            fill: { fgColor: { rgb: "FFFF0000" } }, 
-                            font: { color: { rgb: "FFFFFFFF" }, bold: true } 
-                        };
-                    }
-                }
-            }
+            aplicarEstilosExportacao(worksheet, linhasVermelhas, linhasAzuis);
 
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, `Resgates - ${posicao}`);
