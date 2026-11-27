@@ -1600,7 +1600,7 @@
             const numeroItem = window.dadosResgates[posicaoNome][index].item;
             const motivo = prompt(`Informe o MOTIVO para marcar o Item ${numeroItem} como FALTA:\n\n(Ele sairá do controle e constará como Falta no relatório em Excel)`);
             
-            if (motivo === null) return; // Usuário clicou em Cancelar
+            if (motivo === null) return;
             if (motivo.trim() === "") {
                 alert("Por favor, informe um motivo para marcar o item como Falta.");
                 return;
@@ -1828,7 +1828,7 @@
 
                 <div id="dash-view-sobras" style="display: none;">
                     <table class="dashboard-table">
-                        <thead><tr><th>Setor</th><th>Locação Antiga</th><th>Nº CX</th><th>SKU</th><th>Quantidade Retirada</th><th>Valor Retirado</th></tr></thead>
+                        <thead><tr><th>Setor</th><th>Locação Antiga</th><th>Nº CX</th><th>SKU</th><th>Quantidade Retirada</th><th>Valor Retirado</th><th>Motivo</th></tr></thead>
                         <tbody id="dash-tbody-sobras"></tbody>
                     </table>
                 </div>
@@ -1848,9 +1848,39 @@
             window.dashDataChart = { labels: [], concluidas: [], pendentes: [], devolvidas: [], naoDevolvidas: [] };
 
             mapeamentoColunas.forEach(pos => {
-                const itensValidos = window.dadosResgates[pos.nome].filter(i => !i.indisponivel);
+                const todosItensPosicao = window.dadosResgates[pos.nome] || [];
+                const itensValidos = todosItensPosicao.filter(i => !i.indisponivel);
                 
                 window.dashDataChart.labels.push(pos.nome);
+
+                // NOVO: Processa itens marcados como FALTA para a aba de Sobras/Desconsiderados
+                todosItensPosicao.forEach(i => {
+                    if (i.indisponivel) {
+                        const subs = i.subItens || [{
+                            locacaoAntiga: i.locacaoAntiga || '-',
+                            numCaixa: i.numCaixa || '-',
+                            qtdOriginal: i.qtd,
+                            valorOriginal: i.valorTotal
+                        }];
+                        subs.forEach(sub => {
+                            const retirada = sub.qtdOriginal !== undefined ? sub.qtdOriginal : sub.qtd;
+                            const valorRetirado = sub.valorOriginal !== undefined ? sub.valorOriginal : sub.valorTotal;
+                            if (retirada > 0) {
+                                htmlSobras += `<tr>
+                                    <td>${pos.nome}</td>
+                                    <td class="center-cell">${sub.locacaoAntiga || '-'}</td>
+                                    <td class="center-cell">${sub.numCaixa || '-'}</td>
+                                    <td class="center-cell">${i.item}</td>
+                                    <td class="center-cell" style="color: #fff; background-color:#e60000; font-weight: bold;">- ${retirada} peças</td>
+                                    <td class="center-cell" style="color: #fff; background-color:#e60000; font-weight: bold;">- R$ ${formatarMoeda(valorRetirado)}</td>
+                                    <td class="center-cell">Falta: ${i.motivoFalta || 'Não informado'}</td>
+                                </tr>`;
+                                totalSobras += retirada;
+                                totalSobrasValor += valorRetirado;
+                            }
+                        });
+                    }
+                });
 
                 let valorPosicao = 0;
                 let qtdPecasPosicao = 0;
@@ -1878,6 +1908,7 @@
                                         <td class="center-cell">${i.item}</td>
                                         <td class="center-cell" style="color: #fff; background-color:#e60000; font-weight: bold;">- ${retirada} peças</td>
                                         <td class="center-cell" style="color: #fff; background-color:#e60000; font-weight: bold;">- R$ ${formatarMoeda(valorRetirado)}</td>
+                                        <td class="center-cell">Ajuste de Quantidade</td>
                                     </tr>`;
                                     totalSobras += retirada;
                                     totalSobrasValor += valorRetirado; 
@@ -1950,12 +1981,13 @@
             document.getElementById('dash-tbody').innerHTML = htmlTbody;
 
             if(htmlSobras === '') {
-                htmlSobras = `<tr><td colspan="6" class="center-cell" style="background-color:#f4f5f7; color: #718096;">Nenhum item retirado da consideração original.</td></tr>`;
+                htmlSobras = `<tr><td colspan="7" class="center-cell" style="background-color:#f4f5f7; color: #718096;">Nenhum item retirado da consideração original.</td></tr>`;
             } else {
                 htmlSobras += `<tr class="row-total">
-                    <td colspan="4" style="text-align: right;">Total de Sobras:</td>
+                    <td colspan="4" style="text-align: right;">Total de Sobras / Faltas:</td>
                     <td class="center-cell" style="background-color:#e60000 !important;">- ${totalSobras} peças</td>
                     <td class="center-cell" style="background-color:#e60000 !important;">- R$ ${formatarMoeda(totalSobrasValor)}</td>
+                    <td style="background-color:#00B050 !important;"></td>
                 </tr>`;
             }
             document.getElementById('dash-tbody-sobras').innerHTML = htmlSobras;
