@@ -172,6 +172,27 @@
         }
         .btn-exportar:hover { background-color: #096dd9; }
 
+        .home-update-grid {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .btn-home-update {
+            padding: 14px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px dashed;
+        }
+        .btn-home-valid { border-color: #2f855a; color: #2f855a; background: #f0fff4; }
+        .btn-home-valid:hover { background: #c6f6d5; }
+        .btn-home-dest { border-color: #6b46c1; color: #6b46c1; background: #faf5ff; }
+        .btn-home-dest:hover { background: #e9d8fd; }
+
         /* --- TELA DETALHES --- */
         #view-detalhes { display: none; text-align: left; }
         .btn-voltar { background: none; border: none; color: #718096; font-size: 1rem; cursor: pointer; padding: 0; margin-bottom: 15px; font-family: inherit; font-weight: 600;}
@@ -232,9 +253,14 @@
         .btn-exportar-setor { background:#0ea5e9; color:#fff; border:none; padding:8px 13px; border-radius:7px; cursor:pointer; font-family:inherit; font-weight:700; font-size:0.82rem; transition: background 0.2s; }
         .btn-exportar-setor:hover { background:#0284c7; }
         
-        /* BOTÃO DE AJUSTE AUTOMÁTICO */
         .btn-ajuste-qtd { background:#059669; color:#fff; border:none; padding:8px 13px; border-radius:7px; cursor:pointer; font-family:inherit; font-weight:700; font-size:0.82rem; transition: background 0.2s; display: none; }
         .btn-ajuste-qtd:hover { background:#047857; }
+
+        .btn-atualizar-valid { background:#2f855a; color:#fff; border:none; padding:8px 13px; border-radius:7px; cursor:pointer; font-family:inherit; font-weight:700; font-size:0.82rem; transition: background 0.2s; }
+        .btn-atualizar-valid:hover { background:#276749; }
+
+        .btn-atualizar-dest { background:#5b21b6; color:#fff; border:none; padding:8px 13px; border-radius:7px; cursor:pointer; font-family:inherit; font-weight:700; font-size:0.82rem; transition: background 0.2s; }
+        .btn-atualizar-dest:hover { background:#4c1d95; }
 
         .lista-itens { list-style: none; padding: 0; margin: 0; max-height: 500px; overflow-y: auto; padding-right: 5px;}
         .lista-itens::-webkit-scrollbar { width: 8px; }
@@ -406,7 +432,7 @@
             transform: scale(1.03);
         }
 
-        /* MODAL DE MOVIMENTAÇÃO */
+        /* MODAIS */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -437,9 +463,10 @@
             font-size: 1.4rem;
         }
         .modal-box p {
-            margin: 0 0 22px 0;
+            margin: 0 0 20px 0;
             color: #718096;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
+            line-height: 1.5;
         }
         .modal-grid-areas {
             display: grid;
@@ -493,6 +520,51 @@
             font-family: inherit;
         }
         .btn-fechar-modal:hover {
+            background: #e2e8f0;
+        }
+        .btn-confirmar-modal {
+            background: #1890ff;
+            color: #ffffff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-confirmar-modal:hover {
+            background: #096dd9;
+        }
+
+        .modal-textarea {
+            width: 100%;
+            min-height: 170px;
+            padding: 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            resize: vertical;
+            outline: none;
+            margin-bottom: 14px;
+        }
+        .modal-textarea:focus {
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(49,130,206,0.15);
+        }
+        .modal-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #a0aec0;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin: 14px 0;
+        }
+        .modal-divider::before, .modal-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
             background: #e2e8f0;
         }
         
@@ -557,6 +629,16 @@
                         <span>🔄</span> <span id="upload-update-text">Atualizar Locações Fixas (SKU x POSIÇÃO)</span>
                     </label>
                     <input type="file" id="excel-update-loc" accept=".xlsx, .xls, .xlsm" />
+                </div>
+
+                <!-- UPDATES RÁPIDOS DE VALIDAÇÃO E DESTINO -->
+                <div class="home-update-grid" id="home-update-grid">
+                    <button type="button" class="btn-home-update btn-home-valid" onclick="abrirModalAtualizacao('validacao')">
+                        ✅ Atualizar Validação (Colar / Planilha)
+                    </button>
+                    <button type="button" class="btn-home-update btn-home-dest" onclick="abrirModalAtualizacao('destino')">
+                        📍 Atualizar Destino (Colar / Planilha)
+                    </button>
                 </div>
 
                 <button type="button" onclick="limparDadosSalvos()" style="margin-top:20px; background:#fff; color:#e60000; border:1px solid #e60000; padding:10px 16px; border-radius:8px; cursor:pointer; font-family:inherit; font-weight:600;">
@@ -652,6 +734,8 @@
                             <button class="btn-devolver-visiveis" onclick="marcarDevolvidosVisiveis(true)">📦 Devolver Visíveis</button>
                             <button class="btn-desfazer-devolucao" onclick="marcarDevolvidosVisiveis(false)">Desfazer Devolução</button>
                             <button class="btn-exportar-setor" onclick="exportarExcelSetor()">📥 Exportar Setor</button>
+                            <button class="btn-atualizar-valid" id="btn-detalhes-valid" onclick="abrirModalAtualizacao('validacao')">✅ Atualizar Validação</button>
+                            <button class="btn-atualizar-dest" id="btn-detalhes-dest" onclick="abrirModalAtualizacao('destino')">📍 Atualizar Destino</button>
                             
                             <!-- BOTÃO DE AJUSTAR QTD EM LOTE -->
                             <label for="excel-ajuste-qtd" id="label-ajuste-qtd" class="btn-ajuste-qtd">
@@ -699,6 +783,28 @@
         </div>
     </div>
 
+    <!-- MODAL DE ATUALIZAÇÃO EM LOTE (VALIDAÇÃO / DESTINO) -->
+    <div class="modal-overlay" id="modal-atualizar">
+        <div class="modal-box" style="text-align: left;">
+            <h3 id="modal-atualizar-titulo" style="text-align: center;">Atualizar em Lote</h3>
+            <p id="modal-atualizar-desc" style="text-align: center;"></p>
+
+            <textarea id="modal-atualizar-texto" class="modal-textarea" placeholder=""></textarea>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="btn-fechar-modal" onclick="fecharModalAtualizacao()">Cancelar</button>
+                <button type="button" class="btn-confirmar-modal" onclick="aplicarAtualizacaoTexto()">Aplicar Dados Colados</button>
+            </div>
+
+            <div class="modal-divider">OU IMPORTE UMA PLANILHA EXCEL</div>
+
+            <label for="excel-atualizar-modal" class="dashed-btn" style="text-align: center; padding: 14px;">
+                📂 Selecionar Planilha (.xlsx / .xls)
+            </label>
+            <input type="file" id="excel-atualizar-modal" accept=".xlsx, .xls, .xlsm" />
+        </div>
+    </div>
+
     <script>
         const mapeamentoColunas = [
             { nome: "RECUSA.LOG", indexQtd: 13, indexValor: 27 },
@@ -720,6 +826,7 @@
         window.nomeHistoricoAtual = '';
         window.filtroSobrasAtual = 'Todos';
         window.itensParaMover = [];
+        window.tipoAtualizacaoModal = 'validacao';
         
         let graficoItens = null;
         let graficoFinanceiro = null;
@@ -830,7 +937,6 @@
 
                 window.dadosResgates = estado.dadosResgates;
 
-                // Failsafe para compatibilidade com dados antigos
                 Object.keys(window.dadosResgates).forEach(pos => {
                     window.dadosResgates[pos].forEach(item => {
                         if(item.subItens) {
@@ -895,6 +1001,7 @@
                 document.getElementById('view-posicoes').innerHTML = '';
                 document.getElementById('btn-exportar').style.display = 'none';
                 document.getElementById('update-loc-wrapper').style.display = 'none';
+                document.getElementById('home-update-grid').style.display = 'none';
                 document.getElementById('upload-text').innerText = "Adicionar planilha de ganhos";
                 document.getElementById('subtitle-text').innerText = "Faça o upload da planilha para carregar os locais de resgate.";
 
@@ -955,6 +1062,196 @@
                 }
             });
         }
+
+        // ==========================================
+        // ATUALIZAÇÃO EM LOTE DE VALIDAÇÃO E DESTINO (COLAR OU PLANILHA)
+        // ==========================================
+        function abrirModalAtualizacao(tipo) {
+            if (window.modoHistorico) return;
+            window.tipoAtualizacaoModal = tipo;
+            const titulo = document.getElementById('modal-atualizar-titulo');
+            const desc = document.getElementById('modal-atualizar-desc');
+            const textarea = document.getElementById('modal-atualizar-texto');
+
+            textarea.value = '';
+            document.getElementById('excel-atualizar-modal').value = '';
+
+            if (tipo === 'validacao') {
+                titulo.innerText = '✅ Atualizar Validação dos Itens';
+                desc.innerHTML = 'Cole direto do Excel (1 ou vários itens) no formato: <strong>SKU &nbsp;|&nbsp; LOTE &nbsp;|&nbsp; VALIDAÇÃO</strong><br><span style="font-size:0.8rem;">(Se colar apenas 2 colunas: SKU e VALIDAÇÃO, aplica para todos os lotes daquele SKU)</span>';
+                textarea.placeholder = 'Exemplo (copie as colunas do Excel e cole aqui):\n4438\tZ255atc\tAprovado\n59517\tBA058\tDesativado';
+            } else {
+                titulo.innerText = '📍 Atualizar Posição de Destino';
+                desc.innerHTML = 'Cole direto do Excel (1 ou vários itens) no formato: <strong>SKU &nbsp;|&nbsp; LOTE &nbsp;|&nbsp; DESTINO</strong><br><span style="font-size:0.8rem;">(Se colar apenas 2 colunas: SKU e DESTINO, aplica para todos os lotes daquele SKU)</span>';
+                textarea.placeholder = 'Exemplo (copie as colunas do Excel e cole aqui):\n4438\tZ255atc\tLN-3-11-1-1-4\n59517\tBA058\tPC-01-05-1';
+            }
+
+            document.getElementById('modal-atualizar').classList.add('aberto');
+            setTimeout(() => textarea.focus(), 50);
+        }
+
+        function fecharModalAtualizacao() {
+            document.getElementById('modal-atualizar').classList.remove('aberto');
+        }
+
+        function itemCorrespondeAoLote(itemObj, loteAlvoUpper) {
+            if (!loteAlvoUpper || loteAlvoUpper === '*') return true;
+            const loteAtual = String(itemObj.lote || '').trim().toUpperCase();
+            if (loteAtual === loteAlvoUpper) return true;
+            const partes = loteAtual.split('/').map(p => p.trim());
+            if (partes.includes(loteAlvoUpper)) return true;
+            if (itemObj.subItens && itemObj.subItens.some(s => String(s.loteOriginal || '').trim().toUpperCase() === loteAlvoUpper)) {
+                return true;
+            }
+            return false;
+        }
+
+        function processarRegistrosAtualizacao(registros) {
+            const tipo = window.tipoAtualizacaoModal;
+            if (!registros || registros.length === 0) {
+                alert('Nenhum dado válido encontrado para atualizar.');
+                return;
+            }
+
+            let atualizados = 0;
+
+            Object.keys(window.dadosResgates).forEach(posicao => {
+                (window.dadosResgates[posicao] || []).forEach(item => {
+                    if (item.indisponivel) return;
+                    const skuItem = String(item.item || '').trim().toUpperCase();
+
+                    // Procura correspondência exata (SKU + Lote) primeiro, senão SKU sem lote
+                    let match = registros.find(r => r.sku === skuItem && r.lote && itemCorrespondeAoLote(item, r.lote));
+                    if (!match) {
+                        match = registros.find(r => r.sku === skuItem && !r.lote);
+                    }
+
+                    if (match && match.valor) {
+                        if (tipo === 'validacao') {
+                            item.validacao = match.valor;
+                            const valUpper = match.valor.toUpperCase();
+                            if (valUpper === "CONFORME" || valUpper === "APROVADO" || valUpper === "CONFORME E APROVADO") {
+                                if (item.locFixa && (item.destino === 'ND' || item.destino === '-' || !item.destino)) {
+                                    if (item.locFixa !== 'Não cadastrada') {
+                                        item.destino = item.locFixa;
+                                    }
+                                }
+                                if (item.locFixa && item.locFixa.toUpperCase() === item.destino.toUpperCase()) {
+                                    item.locFixa = "";
+                                }
+                            }
+                        } else {
+                            item.destino = match.valor;
+                            if (item.locFixa && item.locFixa.toUpperCase() === match.valor.toUpperCase()) {
+                                item.locFixa = "";
+                            }
+                        }
+                        atualizados++;
+                    }
+                });
+            });
+
+            fecharModalAtualizacao();
+
+            if (atualizados > 0) {
+                ordenarDadosExibicao();
+                salvarEstado();
+                if (document.getElementById('view-detalhes').style.display === 'block') {
+                    atualizarDropdowns();
+                    renderizarListaItens();
+                } else {
+                    renderizarPastas();
+                }
+                alert(`${atualizados} item(ns) tiveram ${tipo === 'validacao' ? 'a validação' : 'o destino'} atualizados com sucesso!`);
+            } else {
+                alert('Nenhum item correspondente foi encontrado. Verifique se o SKU e o Lote estão corretos.');
+            }
+        }
+
+        function aplicarAtualizacaoTexto() {
+            const texto = document.getElementById('modal-atualizar-texto').value.trim();
+            if (!texto) {
+                alert('Cole ou digite pelo menos uma linha antes de aplicar.');
+                return;
+            }
+
+            const linhas = texto.split(/\r?\n/);
+            const registros = [];
+
+            linhas.forEach(linha => {
+                const limpa = linha.trim();
+                if (!limpa) return;
+
+                let colunas;
+                if (limpa.includes('\t')) colunas = limpa.split('\t');
+                else if (limpa.includes(';')) colunas = limpa.split(';');
+                else if (limpa.includes(',')) colunas = limpa.split(',');
+                else colunas = limpa.split(/\s{2,}/);
+
+                colunas = colunas.map(c => c.trim());
+
+                // Ignora linha de cabeçalho se colada por engano
+                const c0Upper = (colunas[0] || '').toUpperCase();
+                if (c0Upper === 'SKU' || c0Upper === 'ITEM' || c0Upper === 'PRODUTO') return;
+
+                if (colunas.length >= 3 && colunas[0] && colunas[2]) {
+                    registros.push({
+                        sku: c0Upper,
+                        lote: (colunas[1] || '').toUpperCase(),
+                        valor: colunas[2]
+                    });
+                } else if (colunas.length === 2 && colunas[0] && colunas[1]) {
+                    registros.push({
+                        sku: c0Upper,
+                        lote: '',
+                        valor: colunas[1]
+                    });
+                }
+            });
+
+            processarRegistrosAtualizacao(registros);
+        }
+
+        document.getElementById('excel-atualizar-modal').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const data = new Uint8Array(ev.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const sheetName = workbook.SheetNames[0];
+                const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+
+                const registros = [];
+                for (let i = 0; i < jsonData.length; i++) {
+                    const linha = jsonData[i];
+                    if (!linha || linha.length < 2) continue;
+
+                    const c0 = String(linha[0] || '').trim();
+                    const c0Upper = c0.toUpperCase();
+                    if (!c0 || c0Upper === 'SKU' || c0Upper === 'ITEM' || c0Upper === 'PRODUTO') continue;
+
+                    if (linha.length >= 3 && String(linha[2] || '').trim() !== '') {
+                        registros.push({
+                            sku: c0Upper,
+                            lote: String(linha[1] || '').trim().toUpperCase(),
+                            valor: String(linha[2] || '').trim()
+                        });
+                    } else if (String(linha[1] || '').trim() !== '') {
+                        registros.push({
+                            sku: c0Upper,
+                            lote: '',
+                            valor: String(linha[1] || '').trim()
+                        });
+                    }
+                }
+
+                e.target.value = '';
+                processarRegistrosAtualizacao(registros);
+            };
+            reader.readAsArrayBuffer(file);
+        });
 
         // ==========================================
         // PROCESSAMENTO DA PLANILHA PRINCIPAL
@@ -1286,11 +1583,13 @@
             const btnNovo = document.getElementById('btn-novo-resgate');
             const btnArquivar = document.getElementById('btn-arquivar');
             const btnUpdateLoc = document.getElementById('update-loc-wrapper');
+            const homeUpdateGrid = document.getElementById('home-update-grid');
 
             btnNovo.style.display = window.modoHistorico ? 'block' : 'none';
             btnArquivar.style.display = (window.planilhaCarregada && !window.modoHistorico) ? 'block' : 'none';
             
             if (btnUpdateLoc) btnUpdateLoc.style.display = (window.planilhaCarregada && !window.modoHistorico) ? 'block' : 'none';
+            if (homeUpdateGrid) homeUpdateGrid.style.display = (window.planilhaCarregada && !window.modoHistorico) ? 'grid' : 'none';
             
             if (window.modoHistorico) {
                 document.getElementById('subtitle-text').innerText = `Visualização do histórico: ${window.nomeHistoricoAtual}`;
@@ -1553,6 +1852,9 @@
                 labelAjuste.style.display = (posicaoNome === 'Ganho' && !window.modoHistorico) ? 'inline-block' : 'none';
             }
 
+            document.getElementById('btn-detalhes-valid').style.display = window.modoHistorico ? 'none' : 'inline-block';
+            document.getElementById('btn-detalhes-dest').style.display = window.modoHistorico ? 'none' : 'inline-block';
+
             document.getElementById('tab-pendentes').classList.add('active');
             document.getElementById('tab-resgatados').classList.remove('active');
             document.getElementById('btn-acao-massa').className = 'btn-selecionar-todos';
@@ -1581,6 +1883,20 @@
 
             atualizarDropdowns(); 
             renderizarListaItens();
+        }
+
+        function editarValidacao(posicaoNome, index) {
+            if (window.modoHistorico) return;
+            const itemObj = window.dadosResgates[posicaoNome][index];
+            const atual = itemObj.validacao;
+            const novo = prompt("Digite a nova Validação (ex: Aprovado, Desativado, etc.):", atual);
+            
+            if (novo !== null && novo.trim() !== "") {
+                itemObj.validacao = novo.trim();
+                salvarEstado();
+                atualizarDropdowns();
+                renderizarListaItens();
+            }
         }
 
         function editarLote(posicaoNome, index) {
@@ -1771,7 +2087,7 @@
                         <div class="item-dados">
                             <strong>Item:</strong> ${itemObj.item} &nbsp;|&nbsp; <strong>Lote(s):</strong> ${itemObj.lote} ${window.modoHistorico ? '' : `<span class="edit-icon" onclick="editarLote('${posicaoNome}',${index})" title="Editar Lote">✏️</span>`} ${badgeMov} <br>
                             <span style="font-size: 0.85rem; color: #718096; display: inline-block; margin-top: 6px;">
-                                Validação: <span class="badge-valid">${itemObj.validacao}</span>
+                                Validação: <span class="badge-valid">${itemObj.validacao}</span> ${window.modoHistorico ? '' : `<span class="edit-icon" onclick="editarValidacao('${posicaoNome}',${index})" title="Editar Validação">✏️</span>`}
                             </span>
                         </div>
                         <div class="destino-col">
@@ -2037,6 +2353,7 @@
             document.getElementById('btn-exportar').style.display = 'none';
             document.getElementById('btn-arquivar').style.display = 'none';
             document.getElementById('update-loc-wrapper').style.display = 'none';
+            document.getElementById('home-update-grid').style.display = 'none';
             document.getElementById('btn-novo-resgate').style.display = 'none';
             atualizarStatusNuvem('☁️ Pronto para iniciar um novo resgate');
             mudarAba('home');
@@ -2190,7 +2507,7 @@
 
             let movidosCount = 0;
             window.itensParaMover.forEach(reg => {
-                if (reg.posNome === areaDestino) return; // Não move para a mesma área
+                if (reg.posNome === areaDestino) return;
 
                 reg.sub.movimentadoPara = areaDestino;
 
