@@ -1120,7 +1120,6 @@
                     if (item.indisponivel) return;
                     const skuItem = String(item.item || '').trim().toUpperCase();
 
-                    // Procura correspondência exata (SKU + Lote) primeiro, senão SKU sem lote
                     let match = registros.find(r => r.sku === skuItem && r.lote && itemCorrespondeAoLote(item, r.lote));
                     if (!match) {
                         match = registros.find(r => r.sku === skuItem && !r.lote);
@@ -1190,7 +1189,6 @@
 
                 colunas = colunas.map(c => c.trim());
 
-                // Ignora linha de cabeçalho se colada por engano
                 const c0Upper = (colunas[0] || '').toUpperCase();
                 if (c0Upper === 'SKU' || c0Upper === 'ITEM' || c0Upper === 'PRODUTO') return;
 
@@ -2944,11 +2942,12 @@
 
                     subItensToProcess.forEach(sub => {
                         if(sub.qtd <= 0) return; 
+                        if(item.indisponivel && sub.movimentadoPara) return; // Já movimentado para outra área: não duplica em vermelho
 
                         const isMovimentado = !!(item.movimentadoDeOutraArea || sub.movimentadoDeOutraArea);
                         let txtMotivo = "-";
                         if (item.indisponivel) {
-                            txtMotivo = sub.movimentadoPara ? `Movimentado para ${sub.movimentadoPara}` : (item.motivoFalta || "Não informado");
+                            txtMotivo = item.motivoFalta || "Não informado";
                         } else if (isMovimentado) {
                             txtMotivo = `Movimentado de ${sub.origemMovimentacao || item.origemMovimentacao || "outra área"}`;
                         }
@@ -3024,11 +3023,12 @@
 
                 subItensToProcess.forEach(sub => {
                     if(sub.qtd <= 0) return; 
+                    if(item.indisponivel && sub.movimentadoPara) return; // Já movimentado para outra área: não duplica em vermelho
 
                     const isMovimentado = !!(item.movimentadoDeOutraArea || sub.movimentadoDeOutraArea);
                     let txtMotivo = "-";
                     if (item.indisponivel) {
-                        txtMotivo = sub.movimentadoPara ? `Movimentado para ${sub.movimentadoPara}` : (item.motivoFalta || "Não informado");
+                        txtMotivo = item.motivoFalta || "Não informado";
                     } else if (isMovimentado) {
                         txtMotivo = `Movimentado de ${sub.origemMovimentacao || item.origemMovimentacao || "outra área"}`;
                     }
